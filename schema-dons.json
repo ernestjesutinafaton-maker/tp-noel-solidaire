@@ -1,0 +1,32 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["donneur", "produit", "categorie", "quantite", "dateReception"],
+    "properties": {
+      "donneur": {
+        "bsonType": "string",
+        "minLength": 1,
+        "description": "Nom du donneur ou de l'association"
+      },
+      "produit": {
+        "bsonType": "string",
+        "minLength": 1,
+        "description": "Nom du jouet ou produit donné"
+      },
+      "categorie": {
+        "bsonType": "string",
+        "minLength": 1,
+        "description": "Catégorie du produit"
+      },
+      "quantite": {
+        "bsonType": "int",
+        "minimum": 1,
+        "description": "Quantité reçue (entier >= 1)"
+      },
+      "dateReception": {
+        "bsonType": "date",
+        "description": "Date de réception du don"
+      }
+    }
+  }
+}
