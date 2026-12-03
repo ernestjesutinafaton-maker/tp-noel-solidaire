@@ -3,22 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Noël Solidaire - Métropole de Lyon</title>
+  <title>Noel Solidaire - Admin</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <canvas id="canvas-neige" class="fx-neige" aria-hidden="true"></canvas>>
+
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <img src="assets/tree.svg" alt="" class="icon-lg icon-gold" />
+        <img
+          src="assets/sapin.svg"
+          alt="Sapin de Noel"
+          class="hero-img"
+        />
         <div>
-          <h1>Noël solidaire</h1>
-          <p class="subtitle">Suivi des souhaits et gestion de la collecte - Métropole de Lyon</p>
+          <h1>Noel solidaire</h1>
+          <p class="subtitle">Suivi MongoDB et relations graphe Neo4j - Mode Admin</p>
         </div>
       </div>
-      <div class="agent-badge">
-        <img src="assets/user.svg" alt="" class="icon-sm icon-light" />
-        <span>Espace de <strong>Patricia</strong></span>
+
+      <div class="header-right">
+        <img
+          src="assets/pere-noel.webp"
+          alt="Pere Noel volant sur ses rennes"
+          class="santa-gif"
+        />
+        <div class="agent-badge">
+          <img src="assets/lutin.svg" alt="Lutin" class="icon-sm" />
+          <span>Mode <strong>Admin</strong></span>
+        </div>
       </div>
     </div>
   </header>
@@ -28,12 +42,19 @@
 
     <section class="card hero-card">
       <div class="hero-header">
-        <div>
-          <span class="eyebrow">
-            <img src="assets/gift.svg" alt="" class="icon-xs icon-red" />
-            Objectif de collecte
-          </span>
-          <h2>Jouets collectés</h2>
+        <div class="hero-left">
+          <img
+            src="assets/cadeaux.svg"
+            alt="Cadeaux de Noel"
+            class="cadeaux-img"
+          />
+          <div>
+            <span class="eyebrow">
+              <img src="assets/etoile.svg" alt="" class="icon-xs" />
+              Objectif de collecte
+            </span>
+            <h2>Jouets collectes</h2>
+          </div>
         </div>
         <div class="kpi-value">
           <span id="quantite-collectee">0</span>
@@ -49,15 +70,15 @@
     </section>
 
     <div class="grid-two">
-      <section class="card">
+      <section class="card gold-red-card">
         <div class="card-header">
           <h2 class="title-with-icon">
-            <img src="assets/star.svg" alt="" class="icon-sm icon-pine" />
+            <img src="assets/sapin.svg" alt="Sapin" class="mini-deco-img" />
             Besoins des enfants
           </h2>
           <div class="tabs">
             <button type="button" class="tab-btn active" data-tab="produits">Top 10 produits</button>
-            <button type="button" class="tab-btn" data-tab="categories">Catégories</button>
+            <button type="button" class="tab-btn" data-tab="categories">Categories</button>
           </div>
         </div>
 
@@ -81,7 +102,7 @@
             <thead>
               <tr>
                 <th>#</th>
-                <th>Catégorie</th>
+                <th>Categorie</th>
                 <th class="num">Souhaits</th>
               </tr>
             </thead>
@@ -95,9 +116,10 @@
       <section class="card form-card">
         <div class="card-header">
           <h2 class="title-with-icon">
-            <img src="assets/gift.svg" alt="" class="icon-sm icon-red" />
+            <img src="assets/lutin.svg" alt="Lutin de Noel" class="mini-deco-img" />
             Enregistrer un don
           </h2>
+          <span class="candy-pill">Sucre d'orge</span>
         </div>
 
         <form id="form-don" class="don-form">
@@ -118,20 +140,20 @@
               type="text"
               id="produit"
               name="produit"
-              placeholder="Ex. : Coffret créatif Aqua Gelz Deluxe"
+              placeholder="Ex. : Coffret creatif Aqua Gelz Deluxe"
               required
             />
           </div>
 
           <div class="form-group">
-            <label for="categorie">Catégorie *</label>
+            <label for="categorie">Categorie *</label>
             <select id="categorie" name="categorie" required>
-              <option value="">Sélectionner une catégorie</option>
+              <option value="">Selectionner une categorie</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="quantite">Quantité *</label>
+            <label for="quantite">Quantite *</label>
             <input
               type="number"
               id="quantite"
@@ -144,23 +166,23 @@
           </div>
 
           <button type="submit" class="btn btn-primary">
-            <img src="assets/sparkles.svg" alt="" class="icon-xs icon-light" />
+            <img src="assets/cadeaux.svg" alt="" class="icon-xs" />
             Ajouter le don
           </button>
         </form>
       </section>
     </div>
 
-    <section class="card">
+    <section class="card gold-red-card">
       <div class="card-header wrap">
         <h2 class="title-with-icon">
-          <img src="assets/package.svg" alt="" class="icon-sm icon-pine" />
-          Dons enregistrés
+          <img src="assets/cadeaux.svg" alt="Cadeaux" class="mini-deco-img" />
+          Dons enregistres
         </h2>
         <div class="filter-box">
-          <label for="filtre-categorie">Filtrer par catégorie :</label>
+          <label for="filtre-categorie">Filtrer par categorie :</label>
           <select id="filtre-categorie">
-            <option value="">Toutes les catégories</option>
+            <option value="">Toutes les categories</option>
           </select>
         </div>
       </div>
@@ -169,24 +191,77 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Date de réception</th>
+              <th>Date de reception</th>
               <th>Donneur</th>
               <th>Jouet / Produit</th>
-              <th>Catégorie</th>
-              <th class="num">Quantité</th>
+              <th>Categorie</th>
+              <th class="num">Quantite</th>
               <th class="actions-col">Actions</th>
             </tr>
           </thead>
           <tbody id="liste-dons">
-            <tr><td colspan="6" class="empty">Aucun don enregistré</td></tr>
+            <tr><td colspan="6" class="empty">Aucun don enregistre</td></tr>
           </tbody>
         </table>
       </div>
     </section>
+
+    <section class="card gold-red-card">
+      <div class="card-header wrap">
+        <h2 class="title-with-icon">
+          <img src="assets/lutin.svg" alt="Lutin" class="mini-deco-img" />
+          Filtres relationnels graphe Neo4j
+        </h2>
+        <button type="button" id="btn-sync-neo4j" class="btn btn-sm btn-save">
+          Synchroniser Neo4j
+        </button>
+      </div>
+
+      <div class="filter-buttons">
+        <button type="button" class="btn btn-sm btn-edit filtre-graphe-btn active" data-filtre="ages">
+          Plus ages -> Souhaits
+        </button>
+        <button type="button" class="btn btn-sm btn-cancel filtre-graphe-btn" data-filtre="couverts">
+          Souhaits couverts par un don
+        </button>
+        <button type="button" class="btn btn-sm btn-cancel filtre-graphe-btn" data-filtre="manquants">
+          Souhaits sans don
+        </button>
+        <button type="button" class="btn btn-sm btn-cancel filtre-graphe-btn" data-filtre="orphelins">
+          Dons hors souhaits
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th id="col-graphe-1">Enfant / Donneur</th>
+              <th id="col-graphe-2">Age</th>
+              <th>Produit</th>
+              <th>Categorie</th>
+              <th id="col-graphe-3" class="num">Valeur</th>
+            </tr>
+          </thead>
+          <tbody id="liste-graphe">
+            <tr><td colspan="5" class="empty">Chargement du graphe...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bandeau de sapins et lutins en bas de page -->
+    <div class="village-noel" aria-hidden="true">
+      <img src="assets/sapin.svg" alt="" class="village-img" />
+      <img src="assets/lutin.svg" alt="" class="village-img" />
+      <img src="assets/sapin.svg" alt="" class="village-img" />
+      <img src="assets/lutin.svg" alt="" class="village-img" />
+      <img src="assets/sapin.svg" alt="" class="village-img" />
+    </div>
   </main>
 
   <footer class="footer">
-    <p>Opération Noël solidaire - Métropole de Lyon</p>
+    <p>Operation Noel solidaire - Mode Admin</p>
   </footer>
 
   <script src="script.js"></script>

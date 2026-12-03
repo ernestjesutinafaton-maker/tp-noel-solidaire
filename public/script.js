@@ -6,13 +6,140 @@ const elProgressLabel = document.getElementById("progress-label");
 const elListeProduits = document.getElementById("liste-produits");
 const elListeCategories = document.getElementById("liste-categories");
 const elListeDons = document.getElementById("liste-dons");
+const elListeGraphe = document.getElementById("liste-graphe");
+
+const colGraphe1 = document.getElementById("col-graphe-1");
+const colGraphe2 = document.getElementById("col-graphe-2");
+const colGraphe3 = document.getElementById("col-graphe-3");
 
 const selectCategorieForm = document.getElementById("categorie");
 const selectFiltreCategorie = document.getElementById("filtre-categorie");
 const formDon = document.getElementById("form-don");
 const messageZone = document.getElementById("message-zone");
+const btnSyncNeo4j = document.getElementById("btn-sync-neo4j");
+const canvasNeige = document.getElementById("canvas-neige");
 
 let idEnEdition = null;
+let filtreGrapheActuel = "ages";
+
+function genererNeige() {
+  if (!canvasNeige) return;
+  const ctx = canvasNeige.getContext("2d");
+
+  let largeur = (canvasNeige.width = window.innerWidth);
+  let hauteur = (canvasNeige.height = window.innerHeight);
+
+  window.addEventListener("resize", () => {
+    largeur = canvasNeige.width = window.innerWidth;
+    hauteur = canvasNeige.height = window.innerHeight;
+  });
+
+  // 3 couches de profondeur : 0 = fond, 1 = milieu, 2 = premier plan
+  const nbFlocons = 110;
+  const flocons = [];
+
+  for (let i = 0; i < nbFlocons; i++) {
+    const couche = i < 55 ? 0 : i < 95 ? 1 : 2;
+    const rayon =
+      couche === 0
+        ? 1.2 + Math.random() * 1.4
+        : couche === 1
+        ? 2.4 + Math.random() * 2.0
+        : 4.5 + Math.random() * 3.0;
+
+    flocons.push({
+      x: Math.random() * largeur,
+      y: Math.random() * hauteur,
+      rayon,
+      couche,
+      vitesseY:
+        couche === 0
+          ? 0.35 + Math.random() * 0.45
+          : couche === 1
+          ? 0.85 + Math.random() * 0.75
+          : 1.5 + Math.random() * 1.1,
+      amplitudeX: 0.4 + Math.random() * 1.1,
+      frequence: 0.008 + Math.random() * 0.015,
+      phase: Math.random() * Math.PI * 2,
+      angle: Math.random() * Math.PI * 2,
+      vitesseRotation: (Math.random() - 0.5) * 0.02,
+      opacite:
+        couche === 0
+          ? 0.45 + Math.random() * 0.25
+          : couche === 1
+          ? 0.7 + Math.random() * 0.25
+          : 0.85 + Math.random() * 0.15,
+      cristal: couche === 2 && i % 2 === 0
+    });
+  }
+
+  function dessinerCristal(x, y, r, angle, opacite) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.strokeStyle = `rgba(255, 255, 255, ${opacite})`;
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = "round";
+
+    for (let b = 0; b < 6; b++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -r);
+      // Petites ramures laterales
+      ctx.moveTo(0, -r * 0.55);
+      ctx.lineTo(-r * 0.28, -r * 0.78);
+      ctx.moveTo(0, -r * 0.55);
+      ctx.lineTo(r * 0.28, -r * 0.78);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function dessinerFloconDoux(x, y, r, opacite) {
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, `rgba(255, 255, 255, ${opacite})`);
+    grad.addColorStop(0.6, `rgba(255, 250, 240, ${opacite * 0.75})`);
+    grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  let tick = 0;
+  function animer() {
+    tick += 1;
+    ctx.clearRect(0, 0, largeur, hauteur);
+
+    // Legere brise variable
+    const vent = Math.sin(tick * 0.003) * 0.35;
+
+    for (const f of flocons) {
+      f.y += f.vitesseY;
+      f.x += Math.sin(tick * f.frequence + f.phase) * f.amplitudeX + vent * (f.couche + 1) * 0.35;
+      f.angle += f.vitesseRotation;
+
+      if (f.y > hauteur + 15) {
+        f.y = -15;
+        f.x = Math.random() * largeur;
+      }
+      if (f.x > largeur + 15) f.x = -15;
+      if (f.x < -15) f.x = largeur + 15;
+
+      if (f.cristal) {
+        dessinerCristal(f.x, f.y, f.rayon * 1.45, f.angle, f.opacite);
+      } else {
+        dessinerFloconDoux(f.x, f.y, f.rayon, f.opacite);
+      }
+    }
+
+    requestAnimationFrame(animer);
+  }
+
+  requestAnimationFrame(animer);
+}
 
 function afficherMessage(texte, type = "success") {
   messageZone.textContent = texte;
@@ -54,7 +181,7 @@ async function chargerTableauDeBord() {
     : 0;
 
   elProgressBar.style.width = `${pourcentage}%`;
-  elProgressLabel.textContent = `${pourcentage} % des souhaits couverts`;
+  elProgressLabel.textContent = `${pourcentage} % de l'objectif atteint`;
 }
 
 async function chargerProduits() {
@@ -63,7 +190,7 @@ async function chargerProduits() {
   const produits = await res.json();
 
   if (produits.length === 0) {
-    elListeProduits.innerHTML = `<tr><td colspan="3" class="empty">Aucun souhait trouvé</td></tr>`;
+    elListeProduits.innerHTML = `<tr><td colspan="3" class="empty">Aucun souhait trouve</td></tr>`;
     return;
   }
 
@@ -82,11 +209,11 @@ async function chargerProduits() {
 
 async function chargerCategories() {
   const res = await fetch("/api/besoins/categories");
-  if (!res.ok) throw new Error("Impossible de charger les catégories");
+  if (!res.ok) throw new Error("Impossible de charger les categories");
   const categories = await res.json();
 
   if (categories.length === 0) {
-    elListeCategories.innerHTML = `<tr><td colspan="3" class="empty">Aucune catégorie trouvée</td></tr>`;
+    elListeCategories.innerHTML = `<tr><td colspan="3" class="empty">Aucune categorie trouvee</td></tr>`;
     return;
   }
 
@@ -113,9 +240,9 @@ async function chargerCategories() {
     .join("");
 
   selectCategorieForm.innerHTML =
-    `<option value="">Sélectionner une catégorie</option>` + optionsHtml;
+    `<option value="">Selectionner une categorie</option>` + optionsHtml;
   selectFiltreCategorie.innerHTML =
-    `<option value="">Toutes les catégories</option>` + optionsHtml;
+    `<option value="">Toutes les categories</option>` + optionsHtml;
 
   selectCategorieForm.value = valForm;
   selectFiltreCategorie.value = valFiltre;
@@ -132,8 +259,8 @@ async function chargerDons() {
   const dons = await res.json();
 
   if (dons.length === 0) {
-    elListeDons.innerHTML = `<tr><td colspan="6" class="empty">Aucun don enregistré${
-      categorie ? " dans cette catégorie" : ""
+    elListeDons.innerHTML = `<tr><td colspan="6" class="empty">Aucun don enregistre${
+      categorie ? " dans cette categorie" : ""
     }</td></tr>`;
     return;
   }
@@ -203,6 +330,96 @@ async function chargerDons() {
     .join("");
 }
 
+function mettreAJourEntetesGraphe(type) {
+  if (type === "ages") {
+    colGraphe1.textContent = "Enfant";
+    colGraphe2.textContent = "Age";
+    colGraphe3.textContent = "Stock lie";
+  } else if (type === "couverts") {
+    colGraphe1.textContent = "Enfants lies";
+    colGraphe2.textContent = "Type";
+    colGraphe3.textContent = "Stock recu";
+  } else if (type === "manquants") {
+    colGraphe1.textContent = "Lien";
+    colGraphe2.textContent = "Statut";
+    colGraphe3.textContent = "Demandes";
+  } else if (type === "orphelins") {
+    colGraphe1.textContent = "Donneur";
+    colGraphe2.textContent = "Lien";
+    colGraphe3.textContent = "Quantite";
+  }
+}
+
+async function chargerFiltreGraphe(type = filtreGrapheActuel) {
+  filtreGrapheActuel = type;
+  mettreAJourEntetesGraphe(type);
+
+  try {
+    const res = await fetch(`/api/graphe/filtre?type=${encodeURIComponent(type)}`);
+    if (!res.ok) throw new Error("Erreur graphe");
+    const { lignes } = await res.json();
+
+    if (!lignes || lignes.length === 0) {
+      elListeGraphe.innerHTML = `<tr><td colspan="5" class="empty">Aucun resultat pour ce filtre.</td></tr>`;
+      return;
+    }
+
+    elListeGraphe.innerHTML = lignes
+      .map((row) => {
+        let col2Texte = "-";
+        if (type === "ages") col2Texte = `${row.age} ans`;
+        else if (type === "couverts") col2Texte = "SOUHAITE + CONCERNE";
+        else if (type === "manquants") col2Texte = "Sans don";
+        else if (type === "orphelins") col2Texte = "Hors souhait";
+
+        return `
+          <tr>
+            <td><strong>${echapperHtml(row.enfant)}</strong></td>
+            <td>${echapperHtml(col2Texte)}</td>
+            <td>${echapperHtml(row.produit)}</td>
+            <td><span class="badge-cat">${echapperHtml(row.categorie)}</span></td>
+            <td class="num"><strong>${row.infoLien}</strong></td>
+          </tr>
+        `;
+      })
+      .join("");
+  } catch (err) {
+    elListeGraphe.innerHTML = `<tr><td colspan="5" class="empty">Neo4j non connecte ou non synchronise.</td></tr>`;
+  }
+}
+
+document.querySelectorAll(".filtre-graphe-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filtre-graphe-btn").forEach((b) => {
+      b.classList.remove("active");
+      b.classList.remove("btn-edit");
+      b.classList.add("btn-cancel");
+    });
+    btn.classList.add("active");
+    btn.classList.remove("btn-cancel");
+    btn.classList.add("btn-edit");
+
+    chargerFiltreGraphe(btn.dataset.filtre);
+  });
+});
+
+btnSyncNeo4j.addEventListener("click", async () => {
+  try {
+    const res = await fetch("/api/graphe/sync", { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) {
+      afficherMessage(data.erreur || "Erreur synchronisation Neo4j", "error");
+      return;
+    }
+    afficherMessage(
+      `Graphe synchronise (${data.lettresImportees} lettres, ${data.donsImportes} dons).`
+    );
+    await chargerFiltreGraphe(filtreGrapheActuel);
+  } catch (err) {
+    afficherMessage("Impossible de synchroniser Neo4j.", "error");
+  }
+});
+
 formDon.addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -228,10 +445,10 @@ formDon.addEventListener("submit", async (e) => {
 
     formDon.reset();
     document.getElementById("quantite").value = 1;
-    afficherMessage("Don enregistré avec succès.");
+    afficherMessage("Don enregistre avec succes.");
     await Promise.all([chargerTableauDeBord(), chargerDons()]);
   } catch (err) {
-    afficherMessage("Erreur réseau lors de l'enregistrement", "error");
+    afficherMessage("Erreur reseau lors de l'enregistrement", "error");
   }
 });
 
@@ -263,16 +480,16 @@ async function enregistrerModification(id) {
     }
 
     idEnEdition = null;
-    afficherMessage("Don mis à jour.");
+    afficherMessage("Don mis a jour.");
     await Promise.all([chargerTableauDeBord(), chargerDons()]);
   } catch (err) {
-    afficherMessage("Erreur réseau lors de la modification", "error");
+    afficherMessage("Erreur reseau lors de la modification", "error");
   }
 }
 
 async function supprimerDon(id) {
   const confirme = window.confirm(
-    "Voulez-vous vraiment supprimer ce don ? Cette action est définitive."
+    "Voulez-vous vraiment supprimer ce don ? Cette action est definitive."
   );
   if (!confirme) return;
 
@@ -288,10 +505,10 @@ async function supprimerDon(id) {
     }
 
     if (idEnEdition === id) idEnEdition = null;
-    afficherMessage("Don supprimé.");
+    afficherMessage("Don supprime.");
     await Promise.all([chargerTableauDeBord(), chargerDons()]);
   } catch (err) {
-    afficherMessage("Erreur réseau lors de la suppression", "error");
+    afficherMessage("Erreur reseau lors de la suppression", "error");
   }
 }
 
@@ -312,15 +529,18 @@ selectFiltreCategorie.addEventListener("change", () => {
 });
 
 async function initialiser() {
+  genererNeige();
   try {
     await Promise.all([
       chargerTableauDeBord(),
       chargerProduits(),
       chargerCategories(),
-      chargerDons()
+      chargerDons(),
+      genererNeige()
     ]);
+    await chargerFiltreGraphe(filtreGrapheActuel);
   } catch (err) {
-    afficherMessage("Erreur de chargement des données depuis le serveur.", "error");
+    afficherMessage("Erreur de chargement des donnees depuis le serveur.", "error");
   }
 }
 

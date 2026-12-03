@@ -2,3 +2,5 @@ node_modules/
 .env
 get-assets.ps1
 import-noel.ps1
+.DS_Store
+Thumbs.db
