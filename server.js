@@ -1,5 +1,5 @@
 const express = require("express");
-const { MongoClient, ObjectId } = require("mongodb");
+const { MongoClient, ObjectId, Int32 } = require("mongodb");
 const path = require("path");
 
 const app = express();
@@ -113,7 +113,6 @@ async function demarrer() {
         if (req.query.categorie) {
           filtre.categorie = req.query.categorie;
         }
-
         const liste = await dons
           .find(filtre)
           .sort({ dateReception: -1 })
@@ -149,19 +148,23 @@ async function demarrer() {
           });
         }
 
-        const nouveauDon = {
+        const dateReception = new Date();
+        const documentMongo = {
+          donneur,
+          produit,
+          categorie,
+          quantite: new Int32(quantite),
+          dateReception
+        };
+
+        const resultat = await dons.insertOne(documentMongo);
+        res.status(201).json({
+          _id: resultat.insertedId,
           donneur,
           produit,
           categorie,
           quantite,
-          dateReception: new Date()
-        };
-
-        const resultat = await dons.insertOne(nouveauDon);
-
-        res.status(201).json({
-          ...nouveauDon,
-          _id: resultat.insertedId
+          dateReception
         });
       } catch (err) {
         next(err);
@@ -174,7 +177,6 @@ async function demarrer() {
     app.patch("/api/dons/:id", async (req, res, next) => {
       try {
         const id = req.params.id;
-
         if (!ObjectId.isValid(id)) {
           return res.status(400).json({ erreur: "Identifiant invalide" });
         }
@@ -195,7 +197,7 @@ async function demarrer() {
           if (!Number.isInteger(q) || q < 1) {
             return res.status(400).json({ erreur: "Quantité invalide" });
           }
-          update.quantite = q;
+          update.quantite = new Int32(q);
         }
 
         if (Object.keys(update).length === 0) {
@@ -223,13 +225,11 @@ async function demarrer() {
     app.delete("/api/dons/:id", async (req, res, next) => {
       try {
         const id = req.params.id;
-
         if (!ObjectId.isValid(id)) {
           return res.status(400).json({ erreur: "Identifiant invalide" });
         }
 
         const resultat = await dons.deleteOne({ _id: new ObjectId(id) });
-
         if (resultat.deletedCount === 0) {
           return res.status(404).json({ erreur: "Don introuvable" });
         }
@@ -245,6 +245,11 @@ async function demarrer() {
     
     app.use((err, req, res, next) => {
       console.error("Erreur :", err);
+      if (err.code === 121) {
+        return res.status(400).json({
+          erreur: "Données rejetées par la validation du schéma MongoDB"
+        });
+      }
       res.status(err.status || 500).json({
         erreur: err.message || "Erreur interne du serveur"
       });
@@ -259,7 +264,6 @@ async function demarrer() {
     app.listen(9000, () => {
       console.log("Serveur démarré : http://localhost:9000");
     });
-
   } catch (err) {
     console.error("Impossible de se connecter à MongoDB :", err);
   }

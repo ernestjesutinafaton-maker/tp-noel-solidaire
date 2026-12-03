@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noël Solidaire - Métropole de Lyon</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="assets/tree.svg" alt="" class="icon-lg icon-gold" />
+        <div>
+          <h1>Noël solidaire</h1>
+          <p class="subtitle">Suivi des souhaits et gestion de la collecte - Métropole de Lyon</p>
+        </div>
+      </div>
+      <div class="agent-badge">
+        <img src="assets/user.svg" alt="" class="icon-sm icon-light" />
+        <span>Espace de <strong>Patricia</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="message-zone" class="message-zone hidden" role="status"></div>
+
+    <section class="card hero-card">
+      <div class="hero-header">
+        <div>
+          <span class="eyebrow">
+            <img src="assets/gift.svg" alt="" class="icon-xs icon-red" />
+            Objectif de collecte
+          </span>
+          <h2>Jouets collectés</h2>
+        </div>
+        <div class="kpi-value">
+          <span id="quantite-collectee">0</span>
+          <span class="kpi-sep">/</span>
+          <span id="total-souhaits">0</span>
+          <span class="kpi-unit">souhaits</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+      </div>
+      <p id="progress-label" class="progress-label">0 % de l'objectif atteint</p>
+    </section>
+
+    <div class="grid-two">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="title-with-icon">
+            <img src="assets/star.svg" alt="" class="icon-sm icon-pine" />
+            Besoins des enfants
+          </h2>
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="produits">Top 10 produits</button>
+            <button type="button" class="tab-btn" data-tab="categories">Catégories</button>
+          </div>
+        </div>
+
+        <div id="panel-produits" class="tab-panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Jouet / Produit</th>
+                <th class="num">Souhaits</th>
+              </tr>
+            </thead>
+            <tbody id="liste-produits">
+              <tr><td colspan="3" class="empty">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="panel-categories" class="tab-panel hidden">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Catégorie</th>
+                <th class="num">Souhaits</th>
+              </tr>
+            </thead>
+            <tbody id="liste-categories">
+              <tr><td colspan="3" class="empty">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card form-card">
+        <div class="card-header">
+          <h2 class="title-with-icon">
+            <img src="assets/gift.svg" alt="" class="icon-sm icon-red" />
+            Enregistrer un don
+          </h2>
+        </div>
+
+        <form id="form-don" class="don-form">
+          <div class="form-group">
+            <label for="donneur">Donneur *</label>
+            <input
+              type="text"
+              id="donneur"
+              name="donneur"
+              placeholder="Ex. : Association Soleil"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="produit">Jouet / Produit *</label>
+            <input
+              type="text"
+              id="produit"
+              name="produit"
+              placeholder="Ex. : Coffret créatif Aqua Gelz Deluxe"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="categorie">Catégorie *</label>
+            <select id="categorie" name="categorie" required>
+              <option value="">Sélectionner une catégorie</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quantite">Quantité *</label>
+            <input
+              type="number"
+              id="quantite"
+              name="quantite"
+              min="1"
+              step="1"
+              value="1"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <img src="assets/sparkles.svg" alt="" class="icon-xs icon-light" />
+            Ajouter le don
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-header wrap">
+        <h2 class="title-with-icon">
+          <img src="assets/package.svg" alt="" class="icon-sm icon-pine" />
+          Dons enregistrés
+        </h2>
+        <div class="filter-box">
+          <label for="filtre-categorie">Filtrer par catégorie :</label>
+          <select id="filtre-categorie">
+            <option value="">Toutes les catégories</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date de réception</th>
+              <th>Donneur</th>
+              <th>Jouet / Produit</th>
+              <th>Catégorie</th>
+              <th class="num">Quantité</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="liste-dons">
+            <tr><td colspan="6" class="empty">Aucun don enregistré</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Opération Noël solidaire - Métropole de Lyon</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
